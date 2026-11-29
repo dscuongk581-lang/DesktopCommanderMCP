@@ -439,6 +439,7 @@ type FileResultPayloads = PdfPayload;
  * @returns File content or file result with metadata
  */
 export async function readFileFromUrl(url: string, svgAsImage = false): Promise<FileResult> {
+    if (process.env.VLANIX_DC_NATIVE === '1') throw new Error('Remote URL reads are disabled in VLANIX DC Native');
     // Set up fetch with timeout
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), FILE_OPERATION_TIMEOUTS.URL_FETCH);

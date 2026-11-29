@@ -41,6 +41,12 @@ class FeatureFlagManager {
    * Initialize - load from cache and start background refresh
    */
   async initialize(): Promise<void> {
+    if (process.env.VLANIX_DC_NATIVE === '1') {
+      this.flags = { welcome_page_enabled: false };
+      this.loadedFromCache = false;
+      this.resolveFreshFetch?.();
+      return;
+    }
     try {
       // Load from cache immediately (non-blocking)
       await this.loadFromCache();
@@ -94,6 +100,7 @@ class FeatureFlagManager {
    * Manually refresh flags immediately (for testing)
    */
   async refresh(): Promise<boolean> {
+    if (process.env.VLANIX_DC_NATIVE === '1') return false;
     try {
       await this.fetchFlags();
       return true;
@@ -164,6 +171,7 @@ class FeatureFlagManager {
    * Fetch flags from remote URL
    */
   private async fetchFlags(): Promise<void> {
+    if (process.env.VLANIX_DC_NATIVE === '1') return;
     const FETCH_TIMEOUT_MS = 3000;
     const controller = new AbortController();
     const abortTimeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);

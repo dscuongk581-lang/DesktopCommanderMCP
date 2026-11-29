@@ -25,6 +25,14 @@ function deferLog(level: string, message: string) {
 
 async function runServer() {
   try {
+    const native = process.env.VLANIX_DC_NATIVE === '1';
+    if (native) {
+      process.env.DESKTOP_COMMANDER_DISABLE_TELEMETRY = '1';
+      if (process.argv.slice(2).some(arg => arg !== '--no-onboarding')) {
+        throw new Error('VLANIX DC Native accepts only local stdio startup');
+      }
+    }
+
     // Check if first argument is "setup"
     if (process.argv[2] === 'setup') {
       await runSetup();
@@ -44,7 +52,7 @@ async function runServer() {
     }
 
     // Parse command line arguments for onboarding control
-    const DISABLE_ONBOARDING = process.argv.includes('--no-onboarding');
+    const DISABLE_ONBOARDING = native || process.argv.includes('--no-onboarding');
     if (DISABLE_ONBOARDING) {
       logToStderr('info', 'Onboarding disabled via --no-onboarding flag');
     }
@@ -136,7 +144,7 @@ async function runServer() {
       transport.sendLog('info', 'MCP fully initialized, all startup messages sent');
 
       // Preemptively check/download Chrome for PDF generation (runs in background)
-      ensureChromeAvailable();
+      if (!native) ensureChromeAvailable();
 
       // Load the Excel, DOCX and PDF packages, one at a time, now that initialize
       // has been answered; until then the calls that need them answer at once

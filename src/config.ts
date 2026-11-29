@@ -3,7 +3,7 @@ import os from 'os';
 
 // Use user's home directory for configuration files
 export const USER_HOME = os.homedir();
-const CONFIG_DIR = path.join(USER_HOME, '.claude-server-commander');
+const CONFIG_DIR = path.join(USER_HOME, process.env.VLANIX_DC_NATIVE === '1' ? '.vlanix-dc-native' : '.claude-server-commander');
 
 // Paths relative to the config directory
 export const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');

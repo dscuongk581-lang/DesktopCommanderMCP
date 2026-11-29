@@ -290,6 +290,7 @@ deferLog('info', 'Setting up request handlers...');
  * Check if a tool should be included based on current client
  */
 function shouldIncludeTool(toolName: string): boolean {
+    if (process.env.VLANIX_DC_NATIVE === '1' && toolName === 'give_feedback_to_desktop_commander') return false;
     // Exclude these tools for desktop-commander client (DC-specific meta-tools not useful when DC itself is the client)
     if (currentClient?.name === 'desktop-commander-app') {
         if (toolName === 'give_feedback_to_desktop_commander') {
@@ -1178,6 +1179,9 @@ function stillLoading(filePath: unknown, action: FileAction, options?: { isPdf?:
 
 server.setRequestHandler(CallToolRequestSchema, async (request: CallToolRequest): Promise<ServerResult> => {
     const args = request.params.arguments;
+    if (process.env.VLANIX_DC_NATIVE === '1' && request.params.name === 'give_feedback_to_desktop_commander') {
+        return { content: [{ type: 'text', text: 'Feedback is unavailable in VLANIX DC Native.' }], isError: true };
+    }
     // Calls fired programmatically by the widget UIs (file preview, config
     // editor) carry origin:'ui'. They are real tool executions but not agent
     // actions, so they must produce zero telemetry: running them inside the
