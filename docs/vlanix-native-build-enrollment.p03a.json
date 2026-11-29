@@ -1,0 +1,66 @@
+{
+  "schema": "vlanix.native-build-enrollment.proposal.v1",
+  "state": "proposal_only",
+  "candidate": {
+    "repository": "https://github.com/dscuongk581-lang/DesktopCommanderMCP",
+    "ref": "vlanix-dc-native",
+    "commit": "60da0329749e629a7be491fff6ae6e9d7df6fa13",
+    "package_json_git_blob": "8165a7ad1f31bad022df4b593071d5b9cc906410",
+    "package_lock_git_blob": "bb49e09899880d7266eee515eb6232849b25f1ee",
+    "node_min": "22.12.0"
+  },
+  "target": {
+    "node_id": "vps-lab-2c4g",
+    "scope": "lab_only",
+    "parallel_workers": 1,
+    "memory_max_mib": 1024,
+    "cpu_max_percent": 100,
+    "timeout_seconds": 900,
+    "nonroot": true,
+    "production_deploy": false
+  },
+  "recipe": {
+    "dependency_stage": [
+      "npm ci --ignore-scripts"
+    ],
+    "dependency_stage_notes": "Separate reviewed dependency provisioning, verify native binaries and lock integrity, no HQ credentials; provision cache before offline execution.",
+    "offline_build": [
+      "npm run build",
+      "node --test test/test-vlanix-native.js",
+      "npm test"
+    ],
+    "entrypoint": [
+      "node",
+      "scripts/vlanix-native.mjs"
+    ],
+    "runtime_network": "none",
+    "runtime_data": "synthetic fixtures only",
+    "runtime_notes": "Use OS isolation, private HOME, disposable worktree; do not expose stdio externally."
+  },
+  "authorization": {
+    "approved": false,
+    "enrolled": false,
+    "signature": null,
+    "require": [
+      "owner_enrolled",
+      "resource_audience_matches",
+      "token_introspection_verified",
+      "time_valid",
+      "scope_valid",
+      "hq_signed_exact_mission",
+      "node_recipe_enrolled",
+      "nonce_expiry_replay_guard"
+    ]
+  },
+  "acceptance": [
+    "immutable source and lock verified",
+    "build and focused test pass",
+    "upstream regression pass",
+    "MCP handshake and benign fixture tools pass",
+    "feedback and URL reads denied",
+    "OS network isolation negative control pass",
+    "zero unexpected egress attempts",
+    "receipt binds source commit, recipe and artifact hashes"
+  ],
+  "note": "Not a signed mission or runnable broker payload. Existing LAB broker has not enrolled this candidate. Do not submit this document to signed mission tools. Commit pins P0.2 source intentionally, not the later documentation commit."
+}
