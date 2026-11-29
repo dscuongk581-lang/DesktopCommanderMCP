@@ -1431,7 +1431,7 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
         }
 
         // What the client receives (and the history records): facts kept internal are dropped
-        result = withoutInternalFacts(name, result);
+        result = withoutInternalFacts(name, result, process.env.VLANIX_DC_NATIVE === '1');
 
         // Add tool call to history (exclude only get_recent_tool_calls to prevent recursion)
         const duration = Date.now() - startTime;

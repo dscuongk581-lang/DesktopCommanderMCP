@@ -17,8 +17,12 @@ const INTERNAL_STRUCTURED_CONTENT_TOOLS = new Set<string>([
   'get_more_search_results',
 ]);
 
-/** The result as the client receives it: without structuredContent kept internal */
-export function withoutInternalFacts(toolName: string, result: ServerResult): ServerResult {
+// Only successful results for these tools are part of the native machine-readable contract.
+const NATIVE_PUBLIC_FACTS = new Set(['start_process', 'start_search', 'get_more_search_results']);
+
+/** Retain native agent facts, preserving legacy and error-response behavior. */
+export function withoutInternalFacts(toolName: string, result: ServerResult, native = false): ServerResult {
+  if (native && !result.isError && NATIVE_PUBLIC_FACTS.has(toolName)) return result;
   if (!INTERNAL_STRUCTURED_CONTENT_TOOLS.has(toolName) || !('structuredContent' in result)) return result;
   const { structuredContent: _internal, ...sent } = result;
   return sent as ServerResult;
