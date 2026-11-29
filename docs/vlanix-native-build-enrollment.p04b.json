@@ -1,0 +1,50 @@
+{
+  "schema": "vlanix.native-build-enrollment.proposal.v2",
+  "state": "proposal_only",
+  "supersedes": "docs/vlanix-native-build-enrollment.p03a.json",
+  "candidate": {
+    "commit": "dad859b910aaa84ac5eacab645710ce7ecb244a3",
+    "engine_base_commit": "60da0329749e629a7be491fff6ae6e9d7df6fa13",
+    "package_json_git_blob": "8165a7ad1f31bad022df4b593071d5b9cc906410",
+    "package_lock_git_blob": "bb49e09899880d7266eee515eb6232849b25f1ee",
+    "smoke_test_git_blob": "8ba0ec9f9d23eea6ade79aa0035f5974c7d62a58",
+    "node_min": "22.12.0"
+  },
+  "verification": {
+    "source_comparison": "Only two documents and one smoke test added since engine base",
+    "smoke_syntax": "pass_node_22.16.0",
+    "smoke_blob_verified": true,
+    "build": "not_run",
+    "focused_test": "not_run",
+    "regression": "not_run",
+    "mcp_smoke": "not_run",
+    "isolation": "not_verified"
+  },
+  "execution": {
+    "admin_review_required": true,
+    "worker_enrolled": false,
+    "authorization_granted": false,
+    "signature": null,
+    "dependency_stage": "Reviewed provisioning only, pinned dependencies, no install scripts unless separately approved",
+    "offline_commands": [
+      "npm run build",
+      "node --test test/test-vlanix-native.js",
+      "npm test",
+      "VLANIX_LAB_APPROVED=1 node --test scripts/vlanix-native-smoke.test.mjs"
+    ],
+    "note": "Opt-in environment variable is not an authorization grant or sandbox. Only set by the approved isolated LAB runner after independent administrative and isolation checks. No execution through previously denied routes."
+  },
+  "acceptance": {
+    "require": [
+      "approved worker and recipe",
+      "source and dependency integrity",
+      "effective non-root and filesystem isolation",
+      "network negative control and unexpected-egress monitoring",
+      "build and regression evidence",
+      "seven MCP smoke subtests pass",
+      "artifact and receipt digests"
+    ],
+    "production_deploy": false
+  },
+  "notes": "Proposal only. P0.3F administrative handoff remains mandatory. Target host to be confirmed by administrator. Do not submit as a signed broker mission. Existing HQ HOLD remains unchanged."
+}
